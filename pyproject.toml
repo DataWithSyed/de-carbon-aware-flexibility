@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "carbonflex"
-version = "0.1.0"
+version = "0.2.0"
 description = "Carbon intensity, marginal emissions and carbon-aware flexibility on public German grid data"
 requires-python = ">=3.10"
 license = {text = "MIT"}

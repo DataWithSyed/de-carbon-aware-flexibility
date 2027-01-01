@@ -94,13 +94,22 @@ answers survive a switch from average to marginal accounting, for loads and for 
 6. **Battery** (`carbonflex.bess`): daily LP (HiGHS), 1 MW / 2 MWh, √0.88 per direction, SoC start = end = 50 %,
    objective = DA revenue − λ·Σ EF·(charge − discharge). Attributed CO2 = Σ EF·(charge − discharge).
 
+## State-conditioned marginal emissions (two test years)
+
+A pooled model estimates separate day-ahead responses of domestic CO2, net imports and hydro/storage from the forecast
+residual load, price and calendar, and schedules both interruptible and uninterruptible loads. Over Nov 2024 – Oct 2026
+it reduces the RMSE of reconstructed hourly CO2 changes from 512.2 to 495.7 t compared with monthly-refitted seasonal
+bins, mostly in the first year. Which schedule looks better depends on the emission accounting used. See
+[`docs/conditional-mef.md`](docs/conditional-mef.md).
+
 ## How to run
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt && pip install -e .
-python -m pytest -q                 # 11 tests, ~2 s
+python -m pytest -q                 # 20 tests, ~6 s
 python scripts/run_all.py           # ~35 s: all results/ tables, results/summary.json, figures/overview.png
+python scripts/run_conditional_mef.py  # ~15 s: state-conditioned MEF over two test years
 # rebuild the data from the API (about 250 requests, ~10 min, cached in data/raw/):
 python scripts/fetch_data.py && python scripts/build_dataset.py
 ```
@@ -112,8 +121,9 @@ Results: `aef_validation.csv`, `mef_*.csv`, `forecast_metrics.csv`, `schedule_re
 
 ```
 src/carbonflex/  data.py (parse/resample Energy-Charts), intensity.py (factors, AEF), mef.py (binned ΔCO2/ΔX regression),
-                 forecast.py (ex-ante features, rolling backtest, metrics), schedule.py (energy-limited load), bess.py (LP)
-scripts/         fetch_data.py, build_dataset.py, run_all.py
+                 forecast.py (ex-ante features, rolling backtest, metrics), schedule.py (energy-limited load), bess.py (LP),
+                 conditional_mef.py (state-conditioned MEF, imports, contiguous loads)
+scripts/         fetch_data.py, build_dataset.py, run_all.py, run_conditional_mef.py
 tests/           factor arithmetic, AEF edge cases, 15-min→hourly, name mapping, schedule optimality vs brute force,
                  masks/capacity, BESS LP energy balance and carbon price, MEF slope recovery, forecast feature timing
 ```
